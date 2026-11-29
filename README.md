@@ -286,4 +286,4 @@ tests, the Dockerfiles, the compose file, the CI and CD workflows, the UI and th
 draft ADR-6 to ADR-10, and to guide me through Git, Docker, GitHub and the Azure setup. Every
 meaningful interaction, what I accepted or changed, and my own explanation of how each part
 works are logged in [AI_USAGE.md](AI_USAGE.md). I ran and tested each part before committing
-it, chose and checked the Azure regions and settings myself, and drew the diagrams myself.
+it, chose and checked the Azure regions and settings myself, and checked the diagrams, which Claude drew from the repository's migrations and Azure setup, against the code and the deployment.
