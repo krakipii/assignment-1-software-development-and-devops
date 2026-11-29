@@ -1,4 +1,3 @@
-import json
 """Customer Management: students and their guardians' contact details.
 
 This is the business logic of the customers service. The HTTP layer
