@@ -27,7 +27,7 @@ Date: 2026-10-02
 Status: Superseded by [9]
 Context: The assignment requires at least 70% coverage of the core business logic of both domains. I had to decide what to test, how the tests get a database, and what counts towards the coverage number.
 Decision: I test both service.py files directly with pytest, and each test gets its own new SQLite database in a temporary folder. Coverage only includes the service modules, while .coveragerc excludes routes.py.
-Alternatives considered: I considered using mocks instead of a database, but rejected this because important rules depend on SQLite, such as foreign keys and CHECK constraints. I also considered mainly testing through Flask's test client. Irejected this because those tests depend on the HTML and focus more on Flask than the actual business rules.
+Alternatives considered: I considered using mocks instead of a database, but rejected this because important rules depend on SQLite, such as foreign keys and CHECK constraints. I also considered mainly testing through Flask's test client. I rejected this because those tests depend on the HTML and focus more on Flask than the actual business rules.
 Consequences: The tests cover validation, double bookings, status changes, and delete protection, with 100% coverage for both service modules. The routes and templates are not automatically tested, so I check the pages in the browser after making changes.
 
 ## 5. Not building billing and invoices
