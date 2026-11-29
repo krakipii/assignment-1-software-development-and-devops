@@ -197,6 +197,20 @@ for p in amartini@faculty.ie.edu bserra@faculty.ie.edu; do az role assignment cr
 
 The first deploy is then a merge to `main`.
 
+## Diagrams
+
+**Before (Assignment 1):** one Flask process and one SQLite database.
+![Architecture before the split](docs/architecture-before.png)
+
+**After (Assignment 2):** two services, each with its own database; only lessons calls customers.
+![Architecture after the split](docs/architecture-after.png)
+
+**Deployment:** GitHub Actions builds, pushes and deploys to Azure with OIDC.
+![Deployment to Azure](docs/deployment.png)
+
+**Databases:** one per service; `lessons.student_id` is checked over HTTP, not by a foreign key.
+![Database per service](docs/database.png)
+
 ## Evidence
 
 **Pipeline**
