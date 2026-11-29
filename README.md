@@ -203,25 +203,46 @@ The first deploy is then a merge to `main`.
 
 - Successful CD run on `main` (first deploy, commit `e64da82`):
   https://github.com/krakipii/assignment-1-software-development-and-devops/actions/runs/45640507896
-- Failed run that was fixed: [link to the failed run] — cause: [what failed] — fixed by:
-  [commit or pull request that fixed it].
+- Failed run that was fixed: [CI #19](https://github.com/krakipii/assignment-1-software-development-and-devops/actions/runs/46289266519).
+  No run had failed before 29 Nov 2026, so I broke the build on purpose to check that CI blocks
+  bad code: I added an unused `import json` to `services/customers/service.py`. The Lint step of
+  "Lint and test customers" failed with two ruff errors from that line, among them F401 (`json`
+  imported but unused), and the tests and coverage check after it were skipped; every other job
+  passed. Fixed by commit `a0f14d6`, which removed the import;
+  [CI #20](https://github.com/krakipii/assignment-1-software-development-and-devops/actions/runs/46289872464)
+  passed. ![Failed lint step in CI #19](docs/evidence/ci-failed-run.png)
 
 **Migration on Azure (§4.6).** The live database held data before migration 002 was deployed
 and kept it afterwards:
 
-- Data before 002: ![Students and lessons before migration 002](docs/evidence/data-before-002.png)
-- Startup log after the deploy of 002: the customers service reports
-  `Database schema is up to date (2 migrations applied)`, where the previous start on the
-  same database reported 1: ![Startup log line](docs/evidence/migration-log.png)
-- Data after 002, every student still there: ![Students after migration 002](docs/evidence/data-after-002.png)
+- Data before 002, from the release before it (students could still be deleted):
+  ![Students before migration 002](docs/evidence/data-before-002.png)
+- Migration log from Log Analytics: `001_init.sql` applied to both databases on 25 Nov 2026
+  (15:03 and 15:04 UTC), and `002_archive_students.sql` to the customers database on
+  26 Nov 2026 at 22:25 UTC: ![Applied migrations in Log Analytics](docs/evidence/migration-log.png)
+- Health check and startup log after the deploy of 002: version `4997dcc`, and
+  `Database schema is up to date (2 migrations applied)`:
+  ![Health check after migration 002](docs/evidence/health-after-002.png)
+- Data after 002, the same three students still there, now with Archive instead of Delete:
+  ![Students after migration 002](docs/evidence/data-after-002.png)
 
 The first deploy of commit 14 went out without `002_archive_students.sql`, because the file had
 never been added to the repository; the startup log showed "1 migrations applied", and the
 follow-up pull request "Add migration 002" added the file and its code.
 
-**Partial failure.** With the customers service stopped, the lesson list still loads, without
-student names, and scheduling is refused with an explanation:
+**Partial failure.** On the local compose stack, with the customers service stopped
+(`docker compose stop customers`), the lesson list still loads and shows "Name unavailable"
+with a notice instead of the student names:
 ![Lessons page with the customers service stopped](docs/evidence/partial-failure.png)
+
+Scheduling a new lesson is not possible while the customers service is down: the Schedule lesson
+form needs the student list from that service, so it shows a "not reachable" message instead of
+the form. The lessons service itself would also refuse a new lesson with a 503, because it checks
+the student with the customers service before saving (ADR-6):
+![Schedule lesson with the customers service stopped](docs/evidence/partial-failure-schedule.png)
+
+Logging in also needs the customers service, because the staff accounts live in its database;
+staff who are already logged in keep working, because the lessons service checks the token itself.
 
 ## Security incidents
 
